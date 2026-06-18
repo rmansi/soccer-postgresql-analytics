@@ -1,6 +1,6 @@
-# Soccer Analytics — PostgreSQL Database System
+# Soccer Analytics - PostgreSQL Database System
 
-> A relational database and analytical query suite over Premier League data, analyzing Arsenal FC's 2022–23 season and evaluating 2023–24 transfer targets — with hands-on **index design and query-performance optimization** measured via `EXPLAIN ANALYZE`.
+> A relational database and analytical query suite over Premier League data, analyzing Arsenal FC's 2022–23 season and evaluating 2023–24 transfer targets - with hands-on **index design and query-performance optimization** measured via `EXPLAIN ANALYZE`.
 
 **Stack:** PostgreSQL · SQL (DDL/DML) · Python (data cleaning) · ER modeling
 **Domain:** Databases · SQL · Query optimization · Sports analytics
@@ -8,10 +8,10 @@
 ---
 
 ## Problem
-Evaluate Arsenal FC's on-field performance and assess incoming player transfers using a properly normalized relational database — and demonstrate how indexing changes query performance at scale.
+Evaluate Arsenal FC's on-field performance and assess incoming player transfers using a properly normalized relational database - and demonstrate how indexing changes query performance at scale.
 
 ## Data
-[Kaggle "Player Scores" dataset](https://www.kaggle.com/datasets/davidcariboo/player-scores/data) — **9 tables**: games, game events, appearances, clubs, club games, players, player valuations, competitions, and more.
+[Kaggle "Player Scores" dataset](https://www.kaggle.com/datasets/davidcariboo/player-scores/data) - **9 tables**: games, game events, appearances, clubs, club games, players, player valuations, competitions, and more.
 
 ## What's inside
 - **Schema design:** ER diagrams and a normalized 9-table schema (`DDL_statement.sql`).
