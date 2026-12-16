@@ -1,15 +1,15 @@
 -- =====================================================================
 -- Load the cleaned CSV files with psql's client-side \copy.
 --
--- The folder defaults to /data (the Docker setup mounts data/sample there).
--- Running psql yourself, pass the folder as a variable, e.g.
+-- Pass the data folder as a variable (relative to where you run psql), e.g.
 --   psql -d soccer -v data_dir=data/sample -f sql/02_load.sql
+-- Without the variable it defaults to data/sample.
 -- Parents are loaded before children so the foreign keys are satisfied.
 -- =====================================================================
 
 \if :{?data_dir}
 \else
-    \set data_dir /data
+    \set data_dir data/sample
 \endif
 \echo Loading CSV files from :data_dir
 \cd :data_dir

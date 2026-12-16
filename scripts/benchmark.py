@@ -7,9 +7,9 @@ and prints the median planning and execution time of each state. The first run
 of each state is a warm-up and is not counted. The indexes are recreated at the
 end, so the database is left as it was.
 
-It only needs the psql client. With the Docker setup:
+It only needs the psql client. With a local database called soccer:
     python scripts/benchmark.py
-Against another server:
+With other connection settings:
     python scripts/benchmark.py --psql "psql -h localhost -U postgres -d soccer"
 Other options: --query sql/queries/q05_appearances_by_club.sql --runs 15
 """
@@ -22,7 +22,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_PSQL = "docker compose exec -T db psql -U postgres -d soccer"
+DEFAULT_PSQL = "psql -d soccer"
 
 
 def run_sql(psql, sql):

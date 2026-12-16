@@ -2,31 +2,25 @@
 
 > A 10-table PostgreSQL database built from Transfermarkt data (1.7M appearances, 1M match events, 74K games), with 20 analytical SQL queries, including Arsenal's 2022-23 season, and a measured look at what indexing actually does to query time.
 
-**Stack:** PostgreSQL 16 · SQL (DDL, `\copy`, window/aggregate queries, `EXPLAIN ANALYZE`) · Python/pandas (data cleaning) · Docker Compose
+**Stack:** PostgreSQL 16 · SQL (DDL, `\copy`, window/aggregate queries, `EXPLAIN ANALYZE`) · Python/pandas (data cleaning)
 **Domain:** Databases · SQL · Query optimization · Sports analytics
 
 ---
 
 ## Quick start
-Requires Docker. This loads a 9 MB sample (every club and competition, plus all Premier League games from 2021-22 to 2023-24 and every Arsenal game in those seasons) and runs the queries:
+Requires PostgreSQL (tested on 16). This loads a 9 MB sample (every club and competition, plus all Premier League games from 2021-22 to 2023-24 and every Arsenal game in those seasons):
 
 ```bash
 git clone https://github.com/rmansi/soccer-postgresql-analytics.git
 cd soccer-postgresql-analytics
-docker compose up -d                       # creates the schema, loads data/sample, builds indexes
-bash scripts/run_queries.sh                # runs every query in sql/queries
-docker compose exec db psql -U postgres -d soccer -f /sql/queries/q19_arsenal_2022_23_league_record.sql
-```
-
-Without Docker, using your own PostgreSQL:
-```bash
 createdb soccer
 psql -d soccer -f sql/01_schema.sql
 psql -d soccer -v data_dir=data/sample -f sql/02_load.sql
 psql -d soccer -f sql/03_indexes.sql -f sql/04_analyze.sql
+psql -d soccer -f sql/queries/q19_arsenal_2022_23_league_record.sql
 ```
 
-**Tested:** the schema, load script, indexes and all 20 queries ran on PostgreSQL 16 with the sample data. The full data and `docker compose up` itself have not been run yet.
+**Tested:** the schema, load script, indexes and all 20 queries ran on PostgreSQL 16 with the sample data. The full data has not been loaded yet.
 
 ## Data
 [Kaggle "Player Scores" dataset](https://www.kaggle.com/datasets/davidcariboo/player-scores) (Transfermarkt), 10 tables:
@@ -46,7 +40,7 @@ psql -d soccer -f sql/03_indexes.sql -f sql/04_analyze.sql
 
 \* The local copy of `game_lineups.csv` had been opened and re-saved in Excel, which cut it at Excel's 1,048,576-row limit (it only reaches 2018). The sample's lineups come from a complete earlier download. Re-download the file from Kaggle before building the full database.
 
-**Full data:** download the Kaggle CSVs into `data/raw/`, run `notebooks/cleaning-data-script.ipynb` (about 1 minute; writes `data/cleaned/`), then start the database with `SOCCER_DATA=./data/cleaned docker compose up -d`. `scripts/make_sample.py` rebuilds `data/sample/` from the cleaned data.
+**Full data:** download the Kaggle CSVs into `data/raw/`, run `notebooks/cleaning-data-script.ipynb` (about 1 minute; writes `data/cleaned/`), then load it with `-v data_dir=data/cleaned` in the load step. `scripts/make_sample.py` rebuilds `data/sample/` from the cleaned data.
 
 **Cleaning** (`notebooks/cleaning-data-script.ipynb`): keeps the columns in the schema, removes duplicate rows and rows with a missing or duplicate primary key, converts ids to integers and dates to ISO format, and removes the 23 rows that would break a foreign key (6 appearances of unknown players, 17 lineups of unknown games). Missing values stay NULL. The original version filled them with `0` or `"Unknown"`, which created fake ids and names.
 
@@ -198,7 +192,6 @@ python scripts/benchmark.py --query sql/queries/q19_arsenal_2022_23_league_recor
 
 ## Project structure
 ```
-├── docker-compose.yml           # PostgreSQL 16, loads sql/0*.sql and the data on first start
 ├── sql/
 │   ├── 01_schema.sql            # 10 tables, primary and foreign keys
 │   ├── 02_load.sql              # \copy from a data folder
@@ -214,8 +207,7 @@ python scripts/benchmark.py --query sql/queries/q19_arsenal_2022_23_league_recor
 ├── scripts/
 │   ├── make_sample.py
 │   ├── check_csv_types.py       # checks CSVs against the schema's column types
-│   ├── benchmark.py
-│   └── run_queries.sh
+│   └── benchmark.py
 └── Project Report.pdf
 ```
 
