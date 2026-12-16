@@ -26,6 +26,8 @@ psql -d soccer -v data_dir=data/sample -f sql/02_load.sql
 psql -d soccer -f sql/03_indexes.sql -f sql/04_analyze.sql
 ```
 
+**Tested:** the schema, load script, indexes and all 20 queries ran on PostgreSQL 16 with the sample data. The full data and `docker compose up` itself have not been run yet.
+
 ## Data
 [Kaggle "Player Scores" dataset](https://www.kaggle.com/datasets/davidcariboo/player-scores) (Transfermarkt), 10 tables:
 
@@ -186,7 +188,9 @@ The project report benchmarked **Query 1** (`sql/benchmark/query1.sql`: the top 
 - **Main part of the query:** before, it scanned `appearances` and sorted it with a merge sort that spilled to disk. After, it reads `appearances` backwards through the `goals` index. That avoids the sort, but `goals` is not selective (most values are 0 or 1), so the scan still visits a large part of the table through random index lookups (about 900 ms).
 - **What would help more (not measured):** the `GROUP BY` on ten columns is unnecessary for "top 10 goal tallies". Rewriting the query, or using an index on `(goals DESC, player_name, date)`, would likely do more than any single-column index.
 
-These numbers come from one run each, on the original schema without primary keys. `scripts/benchmark.py` re-runs any query 11 times with and without the indexes (`EXPLAIN (ANALYZE, BUFFERS)`) and reports medians:
+These numbers come from one run each, on the original schema without primary keys.
+
+On the **sample data**, `scripts/benchmark.py` measured Query 1 at a median of **17.0 ms without the secondary indexes and 0.7 ms with them** (11 runs each). The sample has only about 2% of the appearances, so this is not comparable with the report's full-data numbers above. `scripts/benchmark.py` re-runs any query 11 times with and without the indexes (`EXPLAIN (ANALYZE, BUFFERS)`) and reports medians:
 ```bash
 python scripts/benchmark.py                                   # Query 1
 python scripts/benchmark.py --query sql/queries/q19_arsenal_2022_23_league_record.sql
@@ -209,6 +213,7 @@ python scripts/benchmark.py --query sql/queries/q19_arsenal_2022_23_league_recor
 ├── notebooks/cleaning-data-script.ipynb
 ├── scripts/
 │   ├── make_sample.py
+│   ├── check_csv_types.py       # checks CSVs against the schema's column types
 │   ├── benchmark.py
 │   └── run_queries.sh
 └── Project Report.pdf
