@@ -1,1 +1,8 @@
-Soccer_database_Orignal/
+# Raw Kaggle download and full cleaned output (too large for GitHub; see README)
+data/raw/
+data/cleaned/
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/

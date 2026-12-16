@@ -1,0 +1,26 @@
+# PostgreSQL with the soccer schema and data loaded on first start.
+#   docker compose up -d                                  # sample data (data/sample)
+#   SOCCER_DATA=./data/cleaned docker compose up -d       # full cleaned data (see README)
+# The scripts in sql/ (01_schema, 02_load, 03_indexes, 04_analyze) run once, when the
+# volume is empty. To reload, run: docker compose down -v
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: soccer
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - ./sql:/sql:ro
+      - ${SOCCER_DATA:-./data/sample}:/data:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d soccer"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  pgdata:
