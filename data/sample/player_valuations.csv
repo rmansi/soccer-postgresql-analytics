@@ -1,4 +1,4 @@
-player_id,date,market_value_in_eur,current_club_id,player_club_domestic_competition_id
+player_id,valuation_date,market_value_in_eur,current_club_id,player_club_domestic_competition_id
 3333,2004-10-04,7500000,1237,GB1
 8198,2004-10-04,18000000,985,GB1
 13572,2004-10-04,50000,1010,GB1
